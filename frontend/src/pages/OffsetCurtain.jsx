@@ -1,22 +1,16 @@
 import React, { useState, useEffect } from "react";
-import { 
-  Layers, 
-  AlertTriangle, 
-  ChevronRight, 
-  FileText, 
-  ShieldAlert, 
-  Info, 
-  CheckCircle2,
-  Sliders,
-  ExternalLink,
-  Flame,
-  ArrowDown
+import {
+  Layers,
+  AlertTriangle,
+  ShieldAlert,
+  Info,
+  Flame
 } from "lucide-react";
 import { useWellStore } from "../store/useWellStore";
 import { fetchCurtainData } from "../api/client";
 
 export default function OffsetCurtain() {
-  const { activeWellId } = useWellStore();
+  const { activeWellId, theme } = useWellStore();
   const [curtainData, setCurtainData] = useState(null);
   const [selectedOffsets, setSelectedOffsets] = useState(["DIK-04", "DIK-02", "DIK-07"]);
   const [selectedEvent, setSelectedEvent] = useState(null);
@@ -48,17 +42,29 @@ export default function OffsetCurtain() {
     }
   };
 
-  // Modern oilfield geological pastel palette (light theme)
-  const formationColors = {
-    "Alluvium": "#f8fafc",
-    "Dhekiajuli Sandstone": "#fed7aa",
-    "Girujan Clay": "#e2e8f0",
-    "Tipam Sandstone": "#fef08a", // Soft amber (Mud Loss zone)
-    "Surma Group": "#f1f5f9",
-    "Barail Coal-Shale": "#fbcfe8", // Soft rose/coal (Kick zone)
-    "Kopili Shale": "#c7d2fe", // Soft lavender/indigo (Stuck pipe zone)
-    "Jaintia Limestone": "#bae6fd"
-  };
+  // Authentic lithostratigraphic shading (Light & Dark adaptive)
+  const isDark = theme === "dark";
+  const formationColors = isDark
+    ? {
+        Alluvium: "#171B20",
+        "Dhekiajuli Sandstone": "#231E18",
+        "Girujan Clay": "#1B2026",
+        "Tipam Sandstone": "#2B2114",
+        "Surma Group": "#181D22",
+        "Barail Coal-Shale": "#27181B",
+        "Kopili Shale": "#162124",
+        "Jaintia Limestone": "#152524"
+      }
+    : {
+        Alluvium: "#F7F5F0",
+        "Dhekiajuli Sandstone": "#EFE4D2",
+        "Girujan Clay": "#E6E3DC",
+        "Tipam Sandstone": "#F4DFBA",
+        "Surma Group": "#EAEAE6",
+        "Barail Coal-Shale": "#EBD7D5",
+        "Kopili Shale": "#DCE6E7",
+        "Jaintia Limestone": "#D8EAE8"
+      };
 
   const totalDepth = 4000;
   const depthToPercent = (md) => Math.min(100, Math.max(0, (md / totalDepth) * 100));
@@ -67,41 +73,38 @@ export default function OffsetCurtain() {
   const bitPosPercent = depthToPercent(currentBitMd);
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-slate-50 text-slate-800">
-      {/* Top Header & Offset Selector Chips */}
-      <div className="h-16 border-b border-slate-200 bg-white px-8 flex items-center justify-between z-10 shrink-0 shadow-xs">
-        <div className="flex items-center gap-4">
-          <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-600 shadow-xs">
-            <Layers className="w-5 h-5" />
+    <div className="flex-1 flex flex-col h-full overflow-hidden bg-canvas text-ink">
+      {/* Header & Offset Well Selector */}
+      <div className="min-h-14 py-2.5 border-b border-line bg-surface px-6 flex flex-wrap items-center justify-between gap-3 z-10 shrink-0">
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-lg bg-teal-soft border border-teal-line flex items-center justify-center text-teal shrink-0">
+            <Layers className="w-4 h-4" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-sm text-slate-900 tracking-tight">
-                Offset Curtain • Dynamic Depth Alignment Engine
-              </span>
-              <span className="px-2 py-0.5 text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 rounded-full">
-                Hero Visual
-              </span>
-            </div>
-            <span className="text-xs text-slate-500 font-medium">
-              Active Target Well: <strong className="text-amber-700 font-mono font-bold">{activeWellId}</strong> (Active Bit @ {currentBitMd}m MD)
+            <span className="font-bold text-sm text-ink tracking-tight block">
+              Offset Curtain • Stratigraphic Depth Alignment
+            </span>
+            <span className="text-xs text-ink-muted">
+              Target Well: <strong className="text-copper font-mono">{activeWellId}</strong> • Active Bit @{" "}
+              <span className="font-mono font-semibold text-ink">{currentBitMd}m MD</span>
             </span>
           </div>
         </div>
 
-        {/* Offset Toggle Selector */}
-        <div className="flex items-center gap-2.5">
-          <span className="text-xs text-slate-500 font-medium">Select Offsets:</span>
+        <div className="flex items-center flex-wrap gap-1.5">
+          <span className="text-xs text-ink-muted font-medium mr-1">Compare Offsets:</span>
           {availableOffsets.map((id) => {
             const active = selectedOffsets.includes(id);
             return (
               <button
                 key={id}
                 onClick={() => toggleOffset(id)}
-                className={"px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition-all border shadow-xs " +
+                className={
+                  "px-2.5 py-1 rounded-md text-xs font-mono font-semibold transition-colors border cursor-pointer " +
                   (active
-                    ? "bg-amber-50 text-amber-900 border-amber-300"
-                    : "bg-white text-slate-500 border-slate-200 hover:bg-slate-50")}
+                    ? "bg-copper-soft text-copper-text border-copper-line"
+                    : "bg-subtle/60 text-ink-muted border-line hover:text-ink")
+                }
               >
                 {id}
               </button>
@@ -110,58 +113,57 @@ export default function OffsetCurtain() {
         </div>
       </div>
 
-      {/* Main Multi-Track Well Log Viewer */}
+      {/* Multi-Track Stratigraphic Curtain */}
       <div className="flex-1 flex overflow-hidden relative">
-        {/* Vertical Depth Ruler */}
-        <div className="w-20 border-r border-slate-200 bg-white flex flex-col text-[11px] font-mono text-slate-400 select-none py-3 shrink-0 shadow-xs">
-          <div className="text-center font-bold text-slate-700 pb-2 border-b border-slate-100 uppercase tracking-wider text-[10px]">
+        {/* Depth Scale Ruler */}
+        <div className="w-20 border-r border-line bg-surface flex flex-col text-[11px] font-mono text-ink-faint select-none py-2 shrink-0">
+          <div className="text-center font-bold text-ink-muted pb-2 border-b border-line uppercase tracking-wider text-[10px] px-2">
             MD (m)
           </div>
           <div className="flex-1 relative">
             {[0, 500, 1000, 1500, 2000, 2500, 3000, 3500, 4000].map((depth) => (
               <div
                 key={depth}
-                className="absolute w-full text-right pr-3 -translate-y-1/2 flex items-center justify-end gap-1.5"
+                className="absolute w-full text-right pr-2.5 -translate-y-1/2 flex items-center justify-end gap-1.5"
                 style={{ top: `${(depth / totalDepth) * 100}%` }}
               >
-                <span className="font-semibold text-slate-500">{depth}</span>
-                <span className="w-2 h-px bg-slate-300"></span>
+                <span className="font-medium text-ink-muted tabular-nums">{depth}</span>
+                <span className="w-1.5 h-px bg-line-strong" />
               </div>
             ))}
           </div>
         </div>
 
         {/* Tracks Container */}
-        <div className="flex-1 flex overflow-x-auto relative bg-slate-50">
-          {/* Moving Active Bit Line across entire curtain */}
+        <div className="flex-1 flex overflow-x-auto relative bg-canvas">
+          {/* Active Bit Depth Horizontal Line */}
           <div
             className="absolute left-0 right-0 z-30 pointer-events-none transition-all duration-300"
             style={{ top: `${bitPosPercent}%` }}
           >
             <div className="relative flex items-center">
-              <div className="w-full h-0.5 bg-rose-500 shadow-sm"></div>
-              <span className="absolute right-6 -translate-y-1/2 px-3 py-1 rounded-full bg-rose-600 text-white font-bold text-xs font-mono uppercase tracking-wider flex items-center gap-1.5 shadow-md">
+              <div className="w-full h-[2px] bg-crimson" />
+              <span className="absolute right-4 -translate-y-1/2 px-2.5 py-1 rounded-md bg-crimson text-white font-bold text-[11px] font-mono uppercase tracking-wider flex items-center gap-1.5 shadow-sm">
                 <Flame className="w-3.5 h-3.5" />
-                Active Bit: {currentBitMd}m MD
+                Bit: {currentBitMd}m MD
               </span>
             </div>
           </div>
 
-          {/* Track 1: Offset Well Left */}
+          {/* Left Offset Track */}
           {curtainData?.offset_tracks?.slice(0, 1).map((track) => (
             <WellTrack
               key={track.well_id}
               track={track}
-              isCenter={false}
               formationColors={formationColors}
               depthToPercent={depthToPercent}
               onSelectEvent={setSelectedEvent}
             />
           ))}
 
-          {/* Risk Density Ribbon */}
-          <div className="w-14 border-r border-slate-200 bg-white relative flex flex-col items-center select-none shrink-0">
-            <div className="text-[10px] font-bold text-slate-600 py-2.5 border-b border-slate-100 uppercase tracking-wider">
+          {/* Hazard Density Ribbon */}
+          <div className="w-12 border-r border-line bg-surface relative flex flex-col items-center select-none shrink-0">
+            <div className="text-[10px] font-bold text-ink-muted py-2.5 border-b border-line uppercase tracking-wider w-full text-center">
               Risk
             </div>
             <div className="flex-1 w-full relative">
@@ -169,14 +171,14 @@ export default function OffsetCurtain() {
                 const topP = depthToPercent(r.depth_from);
                 const heightP = depthToPercent(r.depth_to) - topP;
                 let bg = "transparent";
-                if (r.risk_level === "CRITICAL") bg = "rgba(239, 68, 68, 0.75)";
-                else if (r.risk_level === "WARNING") bg = "rgba(245, 158, 11, 0.7)";
-                else if (r.risk_level === "WATCH") bg = "rgba(59, 130, 246, 0.4)";
+                if (r.risk_level === "CRITICAL") bg = "var(--status-crimson)";
+                else if (r.risk_level === "WARNING") bg = "var(--status-ochre)";
+                else if (r.risk_level === "WATCH") bg = "var(--accent-teal)";
 
                 return (
                   <div
                     key={i}
-                    className="absolute w-full transition-all group"
+                    className="absolute w-full opacity-75 hover:opacity-100 transition-opacity"
                     style={{ top: `${topP}%`, height: `${heightP}%`, backgroundColor: bg }}
                     title={`Depth: ${r.depth_from}-${r.depth_to}m | Risk: ${r.risk_level} (${r.hazards.join(", ")})`}
                   />
@@ -185,74 +187,71 @@ export default function OffsetCurtain() {
             </div>
           </div>
 
-          {/* Center Track: Active Well DIK-14 */}
-          <div className="flex-1 min-w-[280px] border-r-2 border-amber-400 bg-amber-50/20 flex flex-col relative select-none">
-            <div className="p-3 border-b border-amber-200 bg-amber-100/60 flex items-center justify-between text-xs">
-              <span className="font-bold text-amber-900 font-mono flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping"></span>
-                ACTIVE RIG: {activeWellId}
+          {/* Center Track: Active Target Well */}
+          <div className="flex-1 min-w-[280px] border-r-2 border-copper bg-surface flex flex-col relative select-none">
+            <div className="px-3.5 py-2.5 border-b border-copper-line bg-copper-soft flex items-center justify-between text-xs">
+              <span className="font-bold text-copper-text font-mono flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-copper" />
+                TARGET WELL: {activeWellId}
               </span>
-              <span className="text-[10px] text-amber-800 font-mono font-bold bg-amber-200/80 px-2 py-0.5 rounded">
-                Drilling Ahead
+              <span className="text-[10px] text-copper-text font-mono font-semibold uppercase">
+                Active Borehole
               </span>
             </div>
 
-            {/* Active Formation Tops Columns */}
             <div className="flex-1 relative">
               {curtainData?.active_well?.tops?.map((top) => {
                 const topP = depthToPercent(top.top_md);
                 const botP = depthToPercent(top.bottom_md || top.top_md + 400);
                 const heightP = Math.max(2, botP - topP);
-                const isCurrent = currentBitMd >= top.top_md && currentBitMd <= (top.bottom_md || top.top_md + 400);
+                const isCurrent =
+                  currentBitMd >= top.top_md && currentBitMd <= (top.bottom_md || top.top_md + 400);
 
                 return (
                   <div
                     key={top.id || top.formation}
-                    className="absolute w-full border-b border-slate-300/60 px-3 py-1.5 flex justify-between items-start transition-all"
+                    className="absolute w-full border-b border-line px-3 py-1.5 flex justify-between items-start transition-colors"
                     style={{
                       top: `${topP}%`,
                       height: `${heightP}%`,
-                      backgroundColor: formationColors[top.formation] || "#f8fafc",
-                      borderLeft: isCurrent ? "4px solid #d97706" : "none"
+                      backgroundColor: formationColors[top.formation] || "var(--bg-surface)",
+                      borderLeft: isCurrent ? "4px solid var(--accent-copper)" : "none"
                     }}
                   >
-                    <span className="text-xs font-bold text-slate-800">
-                      {top.formation}
-                    </span>
-                    <span className="text-[10px] font-mono font-semibold text-slate-500">
+                    <span className="text-xs font-semibold text-ink">{top.formation}</span>
+                    <span className="text-[10px] font-mono font-medium text-ink-muted tabular-nums">
                       {top.top_md}m
                     </span>
                   </div>
                 );
               })}
 
-              {/* Look-Ahead Projected Hazard Band (Next 100m) */}
+              {/* Projected Hazard Zone Band */}
               <div
-                className="absolute left-0 right-0 border-2 border-dashed border-rose-500 bg-rose-500/15 backdrop-blur-xs flex items-center justify-center p-3 z-20"
+                className="absolute left-2 right-2 border border-dashed border-crimson bg-crimson-soft/85 rounded-lg flex items-center justify-center px-3 py-2 z-20 pointer-events-none"
                 style={{
                   top: `${bitPosPercent}%`,
-                  height: `${depthToPercent(2345) - bitPosPercent}%`
+                  minHeight: `${Math.max(5.5, depthToPercent(2345) - bitPosPercent)}%`
                 }}
               >
-                <div className="text-center font-bold text-rose-900 text-xs space-y-1 bg-white/90 p-3 rounded-xl shadow-md border border-rose-200">
-                  <div className="flex items-center justify-center gap-1.5 text-rose-700">
-                    <AlertTriangle className="w-4 h-4 text-rose-600" />
-                    <span>Projected Mud Loss Hazard (2,300m - 2,345m)</span>
+                <div className="text-center space-y-0.5">
+                  <div className="flex items-center justify-center gap-1.5 text-crimson-text font-bold text-xs">
+                    <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                    <span>Projected Mud Loss Window (2,300m–2,345m)</span>
                   </div>
-                  <p className="text-[11px] text-slate-600 font-medium">
-                    Tipam Sandstone • 4 Offsets Experienced Total Losses Here
+                  <p className="text-[11px] text-ink-muted">
+                    Tipam Sandstone • 4 offsets recorded severe losses
                   </p>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Remaining Offset Tracks (Right) */}
+          {/* Right Offset Tracks */}
           {curtainData?.offset_tracks?.slice(1).map((track) => (
             <WellTrack
               key={track.well_id}
               track={track}
-              isCenter={false}
               formationColors={formationColors}
               depthToPercent={depthToPercent}
               onSelectEvent={setSelectedEvent}
@@ -261,53 +260,62 @@ export default function OffsetCurtain() {
         </div>
       </div>
 
-      {/* Bottom Benchmarking Bar - Clean Light */}
-      <div className="h-24 border-t border-slate-200 bg-white px-8 py-4 shrink-0 flex items-center justify-between text-xs shadow-xs">
-        <div className="space-y-1">
-          <div className="font-bold text-slate-900 flex items-center gap-2">
-            <Info className="w-4 h-4 text-amber-600" />
-            <span>Cross-Well Program Benchmark & Drilling Efficiency</span>
+      {/* Bottom Engineering Benchmark Bar */}
+      <div className="min-h-16 border-t border-line bg-surface px-6 py-3 shrink-0 flex flex-wrap items-center justify-between gap-4 text-xs">
+        <div className="space-y-0.5">
+          <div className="font-semibold text-ink flex items-center gap-2">
+            <Info className="w-4 h-4 text-teal" />
+            <span>Offset Program Benchmark ({selectedOffsets.length} wells aligned)</span>
           </div>
-          <p className="text-xs text-slate-500 max-w-xl">
-            Correlated across {selectedOffsets.length} offset wells. Benchmark Best: <strong className="text-emerald-700 font-mono font-bold">DIK-04</strong> (Lowest NPT at 5.5 hrs/1000m via 25 ppb LCM pre-treatment).
+          <p className="text-xs text-ink-muted">
+            Best Performance: <strong className="text-pine-text font-mono">DIK-04</strong> (5.5 hrs/1000m NPT via 25 ppb LCM pill pre-treatment).
           </p>
         </div>
 
-        <div className="flex items-center gap-4">
-          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono space-y-0.5">
-            <span className="text-slate-500 text-[10px] block">Optimum Mud Weight Window:</span>
-            <div className="text-amber-800 font-bold text-sm">1.28 - 1.30 sg (Tipam)</div>
+        <div className="flex items-center gap-3">
+          <div className="px-3.5 py-2 rounded-lg bg-subtle/70 border border-line text-xs font-mono">
+            <span className="text-ink-muted text-[10px] block font-sans">Mud Weight Window</span>
+            <div className="text-copper font-bold">1.28 – 1.30 sg (Tipam)</div>
           </div>
-          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono space-y-0.5">
-            <span className="text-slate-500 text-[10px] block">Intermediate Casing Shoe:</span>
-            <div className="text-slate-900 font-bold text-sm">9-5/8" @ 2,680m MD</div>
+          <div className="px-3.5 py-2 rounded-lg bg-subtle/70 border border-line text-xs font-mono">
+            <span className="text-ink-muted text-[10px] block font-sans">Intermediate Casing</span>
+            <div className="text-ink font-bold">9-5/8" @ 2,680m MD</div>
           </div>
         </div>
       </div>
 
       {/* Incident Detail Modal */}
       {selectedEvent && (
-        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white border border-slate-200 shadow-2xl p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <span className="font-bold text-sm text-slate-900 flex items-center gap-2">
-                <ShieldAlert className="w-4 h-4 text-rose-500" />
-                Historical Event from Offset {selectedEvent.source_well_id}
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="w-full max-w-lg rounded-xl bg-surface border border-line-strong shadow-2xl p-5 space-y-4">
+            <div className="flex items-center justify-between border-b border-line pb-3">
+              <span className="font-bold text-sm text-ink flex items-center gap-2">
+                <ShieldAlert className="w-4 h-4 text-crimson" />
+                Historical Event • Offset {selectedEvent.source_well_id}
               </span>
-              <button onClick={() => setSelectedEvent(null)} className="text-slate-400 hover:text-slate-800 text-xs font-bold px-2 py-1 rounded bg-slate-100">✕</button>
+              <button
+                onClick={() => setSelectedEvent(null)}
+                className="text-ink-muted hover:text-ink text-xs font-bold px-2 py-1 rounded bg-subtle cursor-pointer"
+              >
+                ✕
+              </button>
             </div>
             <div className="space-y-3 text-xs">
-              <div className="flex justify-between text-slate-500 text-[11px] font-mono bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-                <span>Original Depth: <strong className="text-slate-900">{selectedEvent.source_md_from}m - {selectedEvent.source_md_to}m</strong></span>
-                <span>Projected Active Depth: <strong className="text-amber-700 font-bold">{selectedEvent.projected_md_from}m - {selectedEvent.projected_md_to}m</strong></span>
+              <div className="flex justify-between text-ink-muted text-[11px] font-mono bg-subtle/70 p-2.5 rounded-lg border border-line">
+                <span>
+                  Original: <strong className="text-ink">{selectedEvent.source_md_from}–{selectedEvent.source_md_to}m</strong>
+                </span>
+                <span>
+                  Projected: <strong className="text-copper">{selectedEvent.projected_md_from}–{selectedEvent.projected_md_to}m</strong>
+                </span>
               </div>
-              <p className="text-slate-700 text-xs leading-relaxed">{selectedEvent.cause}</p>
-              <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 font-mono text-emerald-900 text-xs">
-                <strong>Mitigation Taken:</strong> {selectedEvent.mitigation}
+              <p className="text-ink text-xs leading-relaxed">{selectedEvent.cause}</p>
+              <div className="p-3 rounded-lg bg-pine-soft border border-pine-line text-pine-text text-xs">
+                <strong>Mitigation Applied:</strong> {selectedEvent.mitigation}
               </div>
-              <div className="flex justify-between items-center text-[11px] text-slate-500 font-mono pt-1">
+              <div className="flex justify-between items-center text-[11px] text-ink-muted font-mono pt-1">
                 <span>Source: {selectedEvent.source_doc_id} (p.{selectedEvent.page})</span>
-                <span className="text-rose-700 font-bold">NPT: {selectedEvent.npt_hours} hrs</span>
+                <span className="text-crimson-text font-bold">NPT: {selectedEvent.npt_hours} hrs</span>
               </div>
             </div>
           </div>
@@ -317,13 +325,12 @@ export default function OffsetCurtain() {
   );
 }
 
-// Subcomponent: Individual Well Track
-function WellTrack({ track, isCenter, formationColors, depthToPercent, onSelectEvent }) {
+function WellTrack({ track, formationColors, depthToPercent, onSelectEvent }) {
   return (
-    <div className="flex-1 min-w-[240px] border-r border-slate-200 bg-white flex flex-col relative select-none">
-      <div className="p-3 border-b border-slate-200 bg-slate-50/80 flex items-center justify-between text-xs">
-        <span className="font-bold text-slate-800 font-mono">{track.well_id}</span>
-        <span className="text-[11px] text-slate-500 font-mono">{track.td_md}m TD</span>
+    <div className="flex-1 min-w-[220px] border-r border-line bg-surface flex flex-col relative select-none">
+      <div className="px-3 py-2.5 border-b border-line bg-subtle/50 flex items-center justify-between text-xs">
+        <span className="font-bold text-ink font-mono">{track.well_id}</span>
+        <span className="text-[11px] text-ink-muted font-mono">{track.td_md}m TD</span>
       </div>
 
       <div className="flex-1 relative">
@@ -335,22 +342,21 @@ function WellTrack({ track, isCenter, formationColors, depthToPercent, onSelectE
           return (
             <div
               key={top.id || top.formation}
-              className="absolute w-full border-b border-slate-300/40 px-3 py-1 flex justify-between items-start opacity-85 hover:opacity-100 transition-opacity"
+              className="absolute w-full border-b border-line/70 px-3 py-1 flex justify-between items-start"
               style={{
                 top: `${topP}%`,
                 height: `${heightP}%`,
-                backgroundColor: formationColors[top.formation] || "#f8fafc"
+                backgroundColor: formationColors[top.formation] || "var(--bg-surface)"
               }}
             >
-              <span className="text-[10px] font-semibold text-slate-800 truncate max-w-[130px]">
+              <span className="text-[10px] font-medium text-ink truncate max-w-[130px]">
                 {top.formation}
               </span>
-              <span className="text-[9px] font-mono text-slate-500">{top.top_md}m</span>
+              <span className="text-[9px] font-mono text-ink-muted tabular-nums">{top.top_md}m</span>
             </div>
           );
         })}
 
-        {/* Projected Event Badges on Track */}
         {track.events?.map((ev) => {
           const topP = depthToPercent(ev.source_md_from);
 
@@ -361,12 +367,18 @@ function WellTrack({ track, isCenter, formationColors, depthToPercent, onSelectE
               className="absolute left-2 right-2 -translate-y-1/2 cursor-pointer z-20 group"
               style={{ top: `${topP}%` }}
             >
-              <div className={"p-2 rounded-xl border text-[11px] font-bold flex items-center justify-between shadow-md transition-transform group-hover:scale-105 " +
-                (ev.type === "LOSS" ? "bg-rose-50 text-rose-800 border-rose-300" :
-                 ev.type === "KICK" ? "bg-amber-50 text-amber-900 border-amber-300" :
-                 "bg-blue-50 text-blue-900 border-blue-300")}>
-                <span>{ev.type}</span>
-                <span className="text-[10px] font-mono opacity-80">{ev.source_md_from}m</span>
+              <div
+                className={
+                  "px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold flex items-center justify-between shadow-sm transition-transform group-hover:scale-[1.03] " +
+                  (ev.type === "LOSS"
+                    ? "bg-crimson-soft text-crimson-text border-crimson-line"
+                    : ev.type === "KICK"
+                    ? "bg-ochre-soft text-ochre-text border-ochre-line"
+                    : "bg-teal-soft text-teal-text border-teal-line")
+                }
+              >
+                <span className="font-mono">{ev.type}</span>
+                <span className="text-[10px] font-mono tabular-nums">{ev.source_md_from}m</span>
               </div>
             </div>
           );

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { ShieldAlert, Filter, Download, Search, AlertTriangle, FileText } from "lucide-react";
+import { ShieldAlert, Download, Search, FileText } from "lucide-react";
 import { fetchEvents, fetchEventStats } from "../api/client";
 
 export default function Events() {
@@ -32,115 +32,147 @@ export default function Events() {
     );
   });
 
+  const handleExportCsv = () => {
+    const header = ["Well ID", "Type", "MD From", "MD To", "Formation", "NPT (hrs)", "Cause", "Mitigation", "Source Doc", "Page"];
+    const rows = filtered.map((e) => [
+      e.well_id,
+      e.type,
+      e.md_from,
+      e.md_to,
+      `"${(e.formation || "").replace(/"/g, '""')}"`,
+      e.npt_h,
+      `"${(e.cause || "").replace(/"/g, '""')}"`,
+      `"${(e.mitigation || "").replace(/"/g, '""')}"`,
+      e.source_doc_id,
+      e.page
+    ]);
+    const csv = [header.join(","), ...rows.map((r) => r.join(","))].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "nwis_historical_events.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-slate-50 p-8 space-y-6 text-slate-800">
-      {/* Header and Stats */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-slate-200">
+    <div className="flex-1 flex flex-col h-full overflow-hidden bg-canvas p-6 lg:p-8 space-y-5 text-ink">
+      {/* Header & Summary */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
-              <ShieldAlert className="w-4 h-4" />
-            </div>
-            Historical Drilling Events & NPT Knowledge Base
+          <h1 className="text-xl font-bold text-ink tracking-tight flex items-center gap-2.5">
+            <ShieldAlert className="w-5 h-5 text-crimson" />
+            <span>Historical Drilling Events & NPT Archive</span>
           </h1>
-          <p className="text-xs text-slate-500 mt-1 font-medium">
-            Extracted from 47 WCR/DDR reports across Dikom, Nahorkatiya, and Moran fields.
+          <p className="text-xs text-ink-muted mt-1">
+            Extracted from 47 WCR and DDR logs across Dikom, Nahorkatiya, and Moran fields.
           </p>
         </div>
 
         {stats && (
-          <div className="flex items-center gap-3">
-            <div className="px-3.5 py-1.5 rounded-xl bg-white border border-rose-200 text-rose-700 text-xs shadow-xs font-medium">
-              <strong className="font-bold">{stats.total_events}</strong> Total Incidents
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="px-3 py-1.5 rounded-lg bg-surface border border-line text-ink text-xs font-mono">
+              <strong className="text-crimson-text">{stats.total_events}</strong> Incidents
             </div>
-            <div className="px-3.5 py-1.5 rounded-xl bg-white border border-amber-200 text-amber-800 text-xs font-mono shadow-xs">
-              <strong className="font-bold">{stats.total_npt_hours}h</strong> NPT Recorded
+            <div className="px-3 py-1.5 rounded-lg bg-surface border border-line text-ink text-xs font-mono">
+              <strong className="text-copper">{stats.total_npt_hours}h</strong> NPT
             </div>
-            <div className="px-3.5 py-1.5 rounded-xl bg-white border border-emerald-200 text-emerald-700 text-xs font-mono shadow-xs">
-              <strong className="font-bold">${stats.estimated_cost_usd.toLocaleString()}</strong> Cost Exposure
+            <div className="px-3 py-1.5 rounded-lg bg-surface border border-line text-ink text-xs font-mono">
+              <strong className="text-pine-text">${stats.estimated_cost_usd.toLocaleString()}</strong> Exposure
             </div>
           </div>
         )}
       </div>
 
-      {/* Filter bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 rounded-2xl bg-white border border-slate-200 shadow-xs">
-        <div className="flex items-center gap-3 flex-1">
-          <div className="relative flex-1 max-w-xs">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+      {/* Filter Toolbar */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3.5 rounded-xl bg-surface border border-line">
+        <div className="flex flex-wrap items-center gap-2.5 flex-1">
+          <div className="relative flex-1 min-w-[200px] max-w-xs">
+            <Search className="w-4 h-4 text-ink-faint absolute left-3 top-2.5" />
             <input
               type="text"
-              placeholder="Search by well, formation, cause..."
+              placeholder="Search well, formation, cause..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-amber-500"
+              className="w-full pl-9 pr-3 py-2 rounded-lg bg-canvas border border-line text-xs text-ink placeholder-ink-faint focus:outline-none focus:border-copper"
             />
           </div>
 
-          <div className="flex items-center gap-1.5">
-            {["", "LOSS", "KICK", "STUCK", "TORQUE_DRAG"].map((t) => (
+          <div className="flex flex-wrap items-center gap-1.5">
+            {["", "LOSS", "KICK", "STUCK", "TORQUE_DRAG"].map((type) => (
               <button
-                key={t}
-                onClick={() => setTypeFilter(t)}
-                className={"px-3 py-1.5 rounded-xl text-xs font-semibold transition-all " +
-                  (typeFilter === t
-                    ? "bg-amber-500 text-slate-950 font-bold shadow-xs"
-                    : "bg-slate-50 text-slate-600 hover:text-slate-900 border border-slate-200")}
+                key={type}
+                onClick={() => setTypeFilter(type)}
+                className={
+                  "px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer border " +
+                  (typeFilter === type
+                    ? "bg-copper text-white border-copper"
+                    : "bg-subtle/60 text-ink-muted hover:text-ink border-line")
+                }
               >
-                {t === "" ? "All Hazards" : t}
+                {type === "" ? "All Hazards" : type}
               </button>
             ))}
           </div>
         </div>
 
-        <button 
-          onClick={() => alert("CSV export generated with 47 verified drilling incidents.")}
-          className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-2 transition-all shadow-xs"
+        <button
+          onClick={handleExportCsv}
+          className="px-3.5 py-2 rounded-lg bg-subtle hover:bg-line text-ink text-xs font-semibold flex items-center gap-2 transition-colors border border-line cursor-pointer shrink-0"
         >
-          <Download className="w-3.5 h-3.5 text-slate-500" />
+          <Download className="w-3.5 h-3.5 text-ink-muted" />
           <span>Export CSV</span>
         </button>
       </div>
 
       {/* Events Table */}
-      <div className="flex-1 overflow-y-auto rounded-3xl border border-slate-200 bg-white shadow-xs">
+      <div className="flex-1 overflow-auto rounded-xl border border-line bg-surface">
         <table className="w-full text-xs text-left">
-          <thead className="bg-slate-50 text-slate-500 border-b border-slate-200 uppercase text-[10px] tracking-wider font-semibold sticky top-0">
+          <thead className="bg-subtle text-ink-muted border-b border-line uppercase text-[10px] tracking-wider font-semibold sticky top-0">
             <tr>
-              <th className="p-4">Well ID</th>
-              <th className="p-4">Hazard Type</th>
-              <th className="p-4">Depth Interval</th>
-              <th className="p-4">Formation</th>
-              <th className="p-4">Root Cause & Mitigation</th>
-              <th className="p-4">NPT (Hours)</th>
-              <th className="p-4">Source Citation</th>
+              <th className="p-3.5">Well ID</th>
+              <th className="p-3.5">Hazard</th>
+              <th className="p-3.5">Depth Interval</th>
+              <th className="p-3.5">Formation</th>
+              <th className="p-3.5">Root Cause</th>
+              <th className="p-3.5">NPT</th>
+              <th className="p-3.5">Citation</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 font-mono text-[11px]">
+          <tbody className="divide-y divide-line font-mono text-[11px]">
             {filtered.map((ev) => (
-              <tr key={ev.event_id} className="hover:bg-slate-50/80 transition-colors">
-                <td className="p-4 text-amber-800 font-bold">{ev.well_id}</td>
-                <td className="p-4">
-                  <span className={"px-2.5 py-0.5 rounded-full text-[10px] font-bold " +
-                    (ev.type === "LOSS" ? "bg-rose-50 text-rose-700 border border-rose-200" :
-                     ev.type === "KICK" ? "bg-amber-50 text-amber-800 border border-amber-200" :
-                     "bg-blue-50 text-blue-800 border border-blue-200")}>
+              <tr key={ev.event_id} className="hover:bg-subtle/40 transition-colors">
+                <td className="p-3.5 text-copper font-bold">{ev.well_id}</td>
+                <td className="p-3.5">
+                  <span
+                    className={
+                      "px-2 py-0.5 rounded text-[10px] font-bold border " +
+                      (ev.type === "LOSS"
+                        ? "bg-crimson-soft text-crimson-text border-crimson-line"
+                        : ev.type === "KICK"
+                        ? "bg-ochre-soft text-ochre-text border-ochre-line"
+                        : "bg-teal-soft text-teal-text border-teal-line")
+                    }
+                  >
                     {ev.type}
                   </span>
                 </td>
-                <td className="p-4 text-slate-600">{ev.md_from}m - {ev.md_to}m</td>
-                <td className="p-4 text-slate-800 font-sans font-medium">{ev.formation}</td>
-                <td className="p-4 text-slate-600 font-sans max-w-sm truncate" title={ev.cause}>
+                <td className="p-3.5 text-ink-muted tabular-nums">
+                  {ev.md_from}–{ev.md_to}m
+                </td>
+                <td className="p-3.5 text-ink font-sans font-medium">{ev.formation}</td>
+                <td className="p-3.5 text-ink-muted font-sans max-w-sm truncate" title={ev.cause}>
                   {ev.cause}
                 </td>
-                <td className="p-4 text-rose-700 font-bold">{ev.npt_h} hrs</td>
-                <td className="p-4">
+                <td className="p-3.5 text-crimson-text font-bold tabular-nums">{ev.npt_h} hrs</td>
+                <td className="p-3.5">
                   <button
                     onClick={() => setSelectedQuote(ev)}
-                    className="text-amber-700 hover:text-amber-800 flex items-center gap-1 font-bold text-xs"
+                    className="text-copper hover:underline flex items-center gap-1 font-semibold text-xs cursor-pointer"
                   >
                     <FileText className="w-3.5 h-3.5" />
-                    <span>Page {ev.page}</span>
+                    <span>p.{ev.page}</span>
                   </button>
                 </td>
               </tr>
@@ -151,21 +183,30 @@ export default function Events() {
 
       {/* Quote Citation Modal */}
       {selectedQuote && (
-        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white border border-slate-200 shadow-2xl p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <span className="font-bold text-sm text-slate-900">Verified Evidence Citation</span>
-              <button onClick={() => setSelectedQuote(null)} className="text-slate-400 hover:text-slate-800 text-xs font-bold px-2 py-1 rounded-lg bg-slate-100">✕</button>
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="w-full max-w-lg rounded-xl bg-surface border border-line-strong shadow-2xl p-5 space-y-4">
+            <div className="flex items-center justify-between border-b border-line pb-3">
+              <span className="font-bold text-sm text-ink">Verified WCR Citation</span>
+              <button
+                onClick={() => setSelectedQuote(null)}
+                className="text-ink-muted hover:text-ink text-xs font-bold px-2 py-1 rounded bg-subtle cursor-pointer"
+              >
+                ✕
+              </button>
             </div>
             <div className="space-y-3 text-xs">
-              <div className="flex justify-between text-slate-500 text-[11px] font-mono bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-                <span>Doc: <strong className="text-slate-900">{selectedQuote.source_doc_id}</strong></span>
-                <span>Page: <strong className="text-amber-700 font-bold">{selectedQuote.page}</strong></span>
+              <div className="flex justify-between text-ink-muted text-[11px] font-mono bg-subtle/70 p-2.5 rounded-lg border border-line">
+                <span>
+                  Doc: <strong className="text-ink">{selectedQuote.source_doc_id}</strong>
+                </span>
+                <span>
+                  Page: <strong className="text-copper">{selectedQuote.page}</strong>
+                </span>
               </div>
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 font-mono text-slate-800 leading-relaxed italic">
+              <div className="p-3.5 rounded-lg bg-canvas border border-line font-mono text-ink leading-relaxed italic">
                 "{selectedQuote.evidence_quote}"
               </div>
-              <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-[11px]">
+              <div className="p-3 rounded-lg bg-pine-soft border border-pine-line text-pine-text text-xs">
                 <strong>Remedial Action:</strong> {selectedQuote.mitigation}
               </div>
             </div>

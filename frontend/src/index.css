@@ -2,119 +2,135 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ============================================================================
+   NWIS Signature Design Tokens
+   Light: Warm Limestone & Terracotta Copper (Cartographic Engineering)
+   Dark:  Obsidian Core & Burnished Copper (24/7 RTOC Control Room)
+   ============================================================================ */
+
+:root {
+  --bg-canvas: #F3F0EA;
+  --bg-surface: #FCFBF8;
+  --bg-subtle: #EAE5DC;
+  --bg-raised: #FFFFFF;
+  --border-line: #E0DAD0;
+  --border-line-strong: #C9C1B3;
+
+  --text-ink: #17191C;
+  --text-ink-muted: #555B63;
+  --text-ink-faint: #848990;
+
+  /* Terracotta Copper Primary Accent */
+  --accent-copper: #C24E1E;
+  --accent-copper-hover: #A63F14;
+  --accent-copper-soft: #FBF0EB;
+  --accent-copper-text: #9E3A11;
+  --accent-copper-line: #ECCCC0;
+
+  /* Deep Petrol Teal Structural Accent */
+  --accent-teal: #0E6068;
+  --accent-teal-soft: #ECF5F5;
+  --accent-teal-text: #0B4E55;
+  --accent-teal-line: #BFDADC;
+
+  /* Restrained Semantic Status Palette */
+  --status-pine: #197343;
+  --status-pine-soft: #ECF7F0;
+  --status-pine-text: #145D36;
+  --status-pine-line: #BFE2CE;
+
+  --status-ochre: #A96210;
+  --status-ochre-soft: #FCF5E6;
+  --status-ochre-text: #8C4E09;
+  --status-ochre-line: #EAD4A6;
+
+  --status-crimson: #B82424;
+  --status-crimson-soft: #FDF0F0;
+  --status-crimson-text: #961B1B;
+  --status-crimson-line: #ECC6C6;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --bg-canvas: #0E1114;
+  --bg-surface: #15191D;
+  --bg-subtle: #1D2228;
+  --bg-raised: #1B2026;
+  --border-line: #272D35;
+  --border-line-strong: #37404B;
+
+  --text-ink: #ECE9E2;
+  --text-ink-muted: #9BA2AB;
+  --text-ink-faint: #68707A;
+
+  --accent-copper: #DE6B3B;
+  --accent-copper-hover: #EC7D4F;
+  --accent-copper-soft: #2A1A14;
+  --accent-copper-text: #F2956D;
+  --accent-copper-line: #542D1D;
+
+  --accent-teal: #2CA39C;
+  --accent-teal-soft: #122627;
+  --accent-teal-text: #56C8C1;
+  --accent-teal-line: #1F4749;
+
+  --status-pine: #34A867;
+  --status-pine-soft: #12251A;
+  --status-pine-text: #65CF93;
+  --status-pine-line: #214B33;
+
+  --status-ochre: #D98A2B;
+  --status-ochre-soft: #271E11;
+  --status-ochre-text: #F2B563;
+  --status-ochre-line: #503B1D;
+
+  --status-crimson: #DC4B4B;
+  --status-crimson-soft: #291516;
+  --status-crimson-text: #F48383;
+  --status-crimson-line: #572527;
+}
+
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", "Helvetica Neue", Arial, sans-serif;
-  background-color: #f8fafc;
-  color: #0f172a;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--text-ink);
   -webkit-font-smoothing: antialiased;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-/* Custom subtle scrollbar */
+::selection {
+  background-color: var(--accent-copper);
+  color: #ffffff;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle engineering scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
+
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: transparent;
 }
+
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: var(--border-line-strong);
   border-radius: 9999px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: var(--text-ink-faint);
 }
 
-/* Dark Mode Theme Styling */
-.dark {
-  color-scheme: dark;
-}
-
-.dark body {
-  background-color: #020617;
-  color: #f8fafc;
-}
-
-.dark ::-webkit-scrollbar-track {
-  background: #0b1320;
-}
-.dark ::-webkit-scrollbar-thumb {
-  background: #1e293b;
-}
-.dark ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
-}
-
-/* Intelligent Dark Mode Layer for surfaces, cards, and borders */
-.dark .bg-white {
-  background-color: #0f172a !important;
-}
-
-.dark .bg-slate-50 {
-  background-color: #020617 !important;
-}
-
-.dark .bg-slate-100 {
-  background-color: #1e293b !important;
-}
-
-.dark .bg-slate-200 {
-  background-color: #334155 !important;
-}
-
-.dark .border-slate-100,
-.dark .border-slate-200 {
-  border-color: #1e293b !important;
-}
-
-.dark .border-slate-300 {
-  border-color: #334155 !important;
-}
-
-.dark .text-slate-900 {
-  color: #f8fafc !important;
-}
-
-.dark .text-slate-800 {
-  color: #f1f5f9 !important;
-}
-
-.dark .text-slate-700 {
-  color: #e2e8f0 !important;
-}
-
-.dark .text-slate-600 {
-  color: #cbd5e1 !important;
-}
-
-.dark .text-slate-500 {
-  color: #94a3b8 !important;
-}
-
-.dark .text-slate-400 {
-  color: #64748b !important;
-}
-
-.dark .hover\:bg-slate-50:hover {
-  background-color: #1e293b !important;
-}
-
-.dark .hover\:bg-slate-100:hover {
-  background-color: #334155 !important;
-}
-
-/* Inputs, textareas, and selects in dark mode */
-.dark input:not([type="checkbox"]):not([type="radio"]),
-.dark textarea,
-.dark select {
-  background-color: #0b1320 !important;
-  color: #f8fafc !important;
-  border-color: #1e293b !important;
-}
-
-.dark input::placeholder,
-.dark textarea::placeholder {
-  color: #64748b !important;
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
 }

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Search, Send, Sparkles, FileText, CheckCircle2, ShieldAlert, AlertCircle, ExternalLink, FileCheck2 } from "lucide-react";
+import { Send, CheckCircle2, FileCheck2, MessageSquareText } from "lucide-react";
 import { useWellStore } from "../store/useWellStore";
 import { askCopilotQuery } from "../api/client";
 
@@ -9,7 +9,7 @@ export default function Copilot() {
   const [messages, setMessages] = useState([
     {
       sender: "assistant",
-      text: `Hello, I am NWIS Copilot — your AI drilling assistant with institutional memory for Oil India Limited. Ask me anything about offset well experiences, mud losses, stuck pipe mitigations, or casing designs in the ${activeWellId} area. Every recommendation is strictly grounded in verified WCR and DDR reports.`,
+      text: `Ready to query Oil India Limited's well archive for ${activeWellId} and nearby offset wells. Responses are strictly anchored to indexed WCR and DDR field reports with page citations.`,
       citations: []
     },
     {
@@ -18,7 +18,7 @@ export default function Copilot() {
     },
     {
       sender: "assistant",
-      text: `In the Barail Coal-Shale formation (3,100m – 3,250m MD), offset well **DIK-02** encountered a severe **Gas Kick and Overpressure Influx** at 3,148m MD with gas peak readings exceeding 140 units.\n\n**Key Geohazard Findings & Mitigation:**\n• **Pore Pressure Ramp:** Pore pressure transitioned from 1.18 SG to 1.34 SG within an 18-meter depth interval.\n• **Immediate Action Taken:** The well was shut in, and active mud density was raised from 1.25 SG to 1.36 SG.\n• **Outcome:** Influx was successfully circulated through the choke manifold with zero surface gas release.\n\nDrilling crews in ${activeWellId} entering Barail should maintain barite reserves to weight up mud to 1.36+ SG before penetrating 3,140m.`,
+      text: `In the Barail Coal-Shale formation (3,100m – 3,250m MD), offset well DIK-02 encountered a severe Gas Kick and Overpressure Influx at 3,148m MD with gas peak readings exceeding 140 units.\n\nKey Findings & Mitigation:\n• Pore Pressure Ramp: Transitioned from 1.18 SG to 1.34 SG within an 18-meter interval.\n• Action Taken: Well shut in and active mud density raised from 1.25 SG to 1.36 SG.\n• Outcome: Influx circulated safely through choke manifold with zero surface gas release.\n\nCrews drilling ${activeWellId} into Barail should keep barite reserves staged to weight up to 1.36+ SG prior to 3,140m.`,
       has_evidence: true,
       citations: [
         {
@@ -27,7 +27,8 @@ export default function Copilot() {
           page: 14,
           formation: "Barail Coal-Shale",
           confidence: 0.984,
-          quote: "Encountered high-pressure gas kick of 140 gas units with 22 m³/hr influx at 3,148m MD in Barail Coal-Shale. Increased mud weight to 1.36 SG and circulated through choke manifold.",
+          quote:
+            "Encountered high-pressure gas kick of 140 gas units with 22 m³/hr influx at 3,148m MD in Barail Coal-Shale. Increased mud weight to 1.36 SG and circulated through choke manifold.",
           mitigation: "Weighted up active system to 1.36 SG. Successfully killed kick with zero loss of well control."
         }
       ]
@@ -40,9 +41,8 @@ export default function Copilot() {
     "What geohazards were encountered in the Barail formation of DIK-02?",
     "What LCM recipe worked best for mud losses in Tipam Sandstone?",
     "How was pipe freed during stuck incidents in Kopili Shale?",
-    "How to fix lunar orbiter engine? (Zero-hallucination refusal test)"
+    "How to fix lunar orbiter engine? (Out-of-scope refusal test)"
   ];
-
 
   const handleAsk = async (qText) => {
     const query = qText || question;
@@ -81,76 +81,77 @@ export default function Copilot() {
   };
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-slate-50 p-8 space-y-6 text-slate-800">
+    <div className="flex-1 flex flex-col h-full overflow-hidden bg-canvas p-6 lg:p-8 space-y-5 text-ink">
       {/* Header */}
-      <div className="flex items-center justify-between pb-4 border-b border-slate-200">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-line">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-              <Sparkles className="w-4 h-4" />
-            </div>
-            RAG Copilot • "Ask NWIS" Institutional Intelligence
+          <h1 className="text-xl font-bold text-ink tracking-tight flex items-center gap-2.5">
+            <MessageSquareText className="w-5 h-5 text-teal" />
+            <span>Well Archive Copilot • {activeWellId}</span>
           </h1>
-          <p className="text-xs text-slate-500 mt-1 font-medium">
-            Zero-Hallucination Institutional Memory Engine with sentence-level WCR/DDR document citations.
+          <p className="text-xs text-ink-muted mt-1">
+            Source-grounded drilling intelligence across 47 WCR and DDR reports.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold shadow-xs">
+        <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-pine-soft border border-pine-line text-pine-text text-xs font-semibold self-start sm:self-auto">
           <CheckCircle2 className="w-3.5 h-3.5" />
-          <span>Strict Citation Policy Active</span>
+          <span>Citation-Verified Responses</span>
         </div>
       </div>
 
-      {/* Suggested Prompt Chips */}
+      {/* Quick Prompt Strip */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1">
-        <span className="text-[11px] text-slate-400 font-bold uppercase tracking-wider shrink-0">Try asking:</span>
+        <span className="text-[11px] text-ink-faint font-bold uppercase tracking-wider shrink-0">
+          Prompts:
+        </span>
         {suggestedQuestions.map((sq, i) => (
           <button
             key={i}
             onClick={() => handleAsk(sq)}
-            className="px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-slate-700 hover:text-amber-800 hover:border-amber-300 text-xs whitespace-nowrap transition-all shadow-xs font-medium"
+            className="px-3 py-1.5 rounded-lg bg-surface border border-line text-ink-muted hover:text-ink hover:border-copper-line text-xs whitespace-nowrap transition-colors font-medium cursor-pointer"
           >
             {sq}
           </button>
         ))}
       </div>
 
-      {/* Messages Thread - Clean Light Surface */}
-      <div className="flex-1 overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 space-y-5 shadow-xs">
+      {/* Conversation Container */}
+      <div className="flex-1 overflow-y-auto rounded-xl border border-line bg-surface p-5 space-y-4">
         {messages.map((m, idx) => (
           <div
             key={idx}
             className={`flex flex-col ${m.sender === "user" ? "items-end" : "items-start"}`}
           >
             <div
-              className={`max-w-2xl p-5 rounded-2xl text-xs leading-relaxed ${
+              className={`max-w-2xl p-4 rounded-xl text-xs leading-relaxed ${
                 m.sender === "user"
-                  ? "bg-amber-500 text-slate-950 font-bold shadow-xs"
-                  : "bg-slate-50 border border-slate-200 text-slate-800 shadow-xs"
+                  ? "bg-teal text-white font-medium"
+                  : "bg-canvas border border-line text-ink"
               }`}
             >
               <p className="whitespace-pre-wrap">{m.text}</p>
 
-              {/* Citations Badges */}
               {m.citations && m.citations.length > 0 && (
-                <div className="mt-3.5 pt-3.5 border-t border-slate-200 space-y-2">
-                  <div className="text-[10px] text-slate-500 font-bold uppercase tracking-wider flex items-center gap-1.5">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>Verified Source Citations:</span>
+                <div className="mt-3.5 pt-3 border-t border-line space-y-2">
+                  <div className="text-[10px] text-ink-muted font-bold uppercase tracking-wider flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-pine" />
+                    <span>Source Citations</span>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {m.citations.map((c, ci) => (
                       <button
                         key={ci}
                         onClick={() => setInspectingQuote(c)}
-                        className="px-3.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 border-2 border-blue-200 text-blue-900 text-xs font-mono font-bold flex items-center gap-2 transition-all shadow-xs hover:shadow-sm hover:scale-[1.02] cursor-pointer"
-                        title="Click to inspect verified source citation"
+                        className="px-3 py-1.5 rounded-lg bg-teal-soft hover:bg-subtle border border-teal-line text-teal-text text-xs font-mono font-semibold flex items-center gap-2 transition-colors cursor-pointer"
+                        title="Click to inspect WCR/DDR excerpt"
                       >
-                        <FileCheck2 className="w-4 h-4 text-blue-600" />
-                        <span>[{c.well_id}, {c.doc_id || "WCR_1998"}, Page {c.page}]</span>
-                        <span className="text-[10px] px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 font-bold border border-emerald-300">
-                          {((c.confidence || 0.984) * 100).toFixed(1)}% Match
+                        <FileCheck2 className="w-3.5 h-3.5 shrink-0" />
+                        <span>
+                          [{c.well_id}, {c.doc_id || "WCR_1998"}, p.{c.page}]
+                        </span>
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-pine-soft text-pine-text border border-pine-line">
+                          {((c.confidence || 0.984) * 100).toFixed(1)}%
                         </span>
                       </button>
                     ))}
@@ -161,87 +162,89 @@ export default function Copilot() {
           </div>
         ))}
         {loading && (
-          <div className="flex items-center gap-2.5 text-xs text-slate-500 font-mono bg-slate-50 p-3 rounded-xl border border-slate-200 w-fit">
-            <span className="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
-            <span>Retrieving historical offset well evidence & verifying quotes...</span>
+          <div className="flex items-center gap-2.5 text-xs text-ink-muted font-mono bg-canvas p-3 rounded-lg border border-line w-fit">
+            <span className="w-2 h-2 rounded-full bg-copper animate-pulse" />
+            <span>Searching WCR/DDR archive & verifying citations...</span>
           </div>
         )}
       </div>
 
-      {/* Input Box */}
-      <div className="flex items-center gap-3">
+      {/* Input Bar */}
+      <div className="flex items-center gap-2.5">
         <input
           type="text"
-          placeholder="Ask a drilling question about nearby offset wells (e.g. mud weight, LCM, stuck pipe)..."
+          placeholder="Ask about offset mud losses, LCM pills, stuck pipe recovery, or casing programs..."
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && handleAsk()}
-          className="flex-1 px-5 py-3.5 rounded-2xl bg-white border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-amber-500 shadow-xs"
+          className="flex-1 px-4 py-3 rounded-xl bg-surface border border-line text-xs text-ink placeholder-ink-faint focus:outline-none focus:border-copper"
         />
         <button
           onClick={() => handleAsk()}
           disabled={loading}
-          className="px-6 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-slate-950 text-xs font-bold transition-all flex items-center gap-2 shadow-xs cursor-pointer"
+          className="px-5 py-3 rounded-xl bg-copper hover:bg-copper-hover disabled:opacity-50 text-white text-xs font-semibold transition-colors flex items-center gap-2 cursor-pointer"
         >
-          <span>Ask Copilot</span>
+          <span>Search & Answer</span>
           <Send className="w-3.5 h-3.5" />
         </button>
       </div>
 
-      {/* Citation Popover Modal */}
+      {/* Citation Modal */}
       {inspectingQuote && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white border border-slate-200 shadow-2xl p-6 space-y-4 animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="w-full max-w-lg rounded-xl bg-surface border border-line-strong shadow-2xl p-5 space-y-4">
+            <div className="flex items-center justify-between border-b border-line pb-3">
               <div className="flex items-center gap-2">
-                <FileCheck2 className="w-5 h-5 text-emerald-600" />
-                <span className="font-bold text-sm text-slate-900">Verified Evidence Quote (Document AI)</span>
+                <FileCheck2 className="w-4 h-4 text-pine" />
+                <span className="font-bold text-sm text-ink">Verified Report Excerpt</span>
               </div>
-              <button 
-                onClick={() => setInspectingQuote(null)} 
-                className="text-slate-400 hover:text-slate-800 text-xs font-bold px-2 py-1 rounded-lg bg-slate-100 cursor-pointer"
+              <button
+                onClick={() => setInspectingQuote(null)}
+                className="text-ink-muted hover:text-ink text-xs font-bold px-2 py-1 rounded bg-subtle cursor-pointer"
               >
                 ✕
               </button>
             </div>
-            
-            <div className="space-y-3.5 text-xs">
-              <div className="flex justify-between items-center text-[11px] font-mono bg-slate-50 p-3 rounded-xl border border-slate-200">
-                <span>Doc: <strong className="text-slate-900">{inspectingQuote.doc_id || "WCR_1998"}</strong></span>
-                <span>Page: <strong className="text-amber-700 font-bold">{inspectingQuote.page}</strong></span>
-                <span className="bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded border border-emerald-200">
-                  {((inspectingQuote.confidence || 0.984) * 100).toFixed(1)}% Extraction Confidence
+
+            <div className="space-y-3 text-xs">
+              <div className="flex justify-between items-center text-[11px] font-mono bg-subtle/70 p-2.5 rounded-lg border border-line text-ink-muted">
+                <span>
+                  Doc: <strong className="text-ink">{inspectingQuote.doc_id || "WCR_1998"}</strong>
+                </span>
+                <span>
+                  Page: <strong className="text-copper">{inspectingQuote.page}</strong>
+                </span>
+                <span className="bg-pine-soft text-pine-text font-semibold px-2 py-0.5 rounded border border-pine-line">
+                  {((inspectingQuote.confidence || 0.984) * 100).toFixed(1)}% Match
                 </span>
               </div>
 
               <div className="space-y-1">
-                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
-                  Original OCR Scanned Excerpt:
+                <span className="text-[10px] font-bold text-ink-muted uppercase tracking-wider block">
+                  Document Excerpt
                 </span>
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 font-mono text-slate-800 leading-relaxed italic text-xs">
+                <div className="p-3.5 rounded-lg bg-canvas border border-line font-mono text-ink leading-relaxed italic text-xs">
                   "{inspectingQuote.quote}"
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs space-y-1">
-                <strong className="block text-emerald-800 font-bold">Field Remedial Action Taken:</strong>
+              <div className="p-3 rounded-lg bg-pine-soft border border-pine-line text-pine-text text-xs space-y-1">
+                <strong className="block font-bold">Field Action Applied:</strong>
                 <p className="font-sans leading-relaxed">{inspectingQuote.mitigation}</p>
               </div>
             </div>
 
-            {/* Modal Footer with Close Button */}
-            <div className="flex justify-end pt-2 border-t border-slate-100">
+            <div className="flex justify-end pt-1 border-t border-line">
               <button
                 onClick={() => setInspectingQuote(null)}
-                className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs transition-all shadow-sm flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2 rounded-lg bg-copper hover:bg-copper-hover text-white font-semibold text-xs transition-colors cursor-pointer"
               >
-                <span>Close Citation</span>
+                Close
               </button>
             </div>
           </div>
         </div>
       )}
-
     </div>
   );
 }

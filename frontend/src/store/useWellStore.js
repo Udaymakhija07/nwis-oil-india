@@ -12,8 +12,9 @@ if (typeof document !== 'undefined') {
 }
 
 export const useWellStore = create((set) => ({
-  activeTab: 'map',
+  activeTab: 'dashboard',
   activeWellId: 'DIK-14',
+  selectedWellId: 'DIK-14',
   radiusKm: 10.0,
   minScore: 0.35,
   selectedOffsetId: null,
@@ -23,7 +24,8 @@ export const useWellStore = create((set) => ({
   language: initialLang,
 
   setActiveTab: (tab) => set({ activeTab: tab }),
-  setActiveWellId: (id) => set({ activeWellId: id, selectedOffsetId: null }),
+  setActiveWellId: (id) => set({ activeWellId: id, selectedWellId: id, selectedOffsetId: null }),
+  setSelectedWellId: (id) => set({ activeWellId: id, selectedWellId: id, selectedOffsetId: null }),
   setRadiusKm: (r) => set({ radiusKm: r }),
   setMinScore: (s) => set({ minScore: s }),
   setSelectedOffsetId: (id) => set({ selectedOffsetId: id }),

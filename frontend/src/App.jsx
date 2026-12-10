@@ -1,29 +1,26 @@
 import React, { useState, useEffect } from "react";
-import { 
-  Activity, 
-  MapPin, 
-  Layers, 
-  Compass, 
-  ShieldAlert, 
-  FileText, 
+import {
+  Activity,
+  MapPin,
+  Layers,
+  Radar,
+  ShieldAlert,
+  FileSearch,
   Database,
-  Sparkles,
+  MessageSquareText,
   PlayCircle,
   FileCheck2,
   PanelLeftClose,
   PanelLeft,
-  ChevronLeft,
-  ChevronRight,
-  Shield,
   Clock,
-  Radio,
   Sun,
   Moon,
-  Languages
+  Languages,
+  Target
 } from "lucide-react";
 import { useWellStore } from "./store/useWellStore";
 import { useTranslation } from "./i18n/translations";
-import OilIndiaLogo from "./components/OilIndiaLogo";
+import { fetchWells } from "./api/client";
 import Dashboard from "./pages/Dashboard";
 import WellMap from "./pages/WellMap";
 import OffsetCurtain from "./pages/OffsetCurtain";
@@ -36,12 +33,28 @@ import Catalogue from "./pages/Catalogue";
 import OffsetBrief from "./pages/OffsetBrief";
 
 export default function App() {
-  const { activeTab, setActiveTab, theme, language, toggleTheme, toggleLanguage } = useWellStore();
+  const {
+    activeTab,
+    setActiveTab,
+    activeWellId,
+    setActiveWellId,
+    theme,
+    language,
+    toggleTheme,
+    toggleLanguage
+  } = useWellStore();
   const { t } = useTranslation();
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const [sidebarWidth, setSidebarWidth] = useState(250);
+  const [sidebarWidth, setSidebarWidth] = useState(248);
   const [isDragging, setIsDragging] = useState(false);
   const [currentTime, setCurrentTime] = useState("");
+  const [wellOptions, setWellOptions] = useState([
+    { well_id: "DIK-14", field: "Dikom" },
+    { well_id: "DIK-04", field: "Dikom" },
+    { well_id: "DIK-02", field: "Dikom" },
+    { well_id: "NHK-07", field: "Nahorkatiya" },
+    { well_id: "MOR-02", field: "Moran" }
+  ]);
 
   useEffect(() => {
     const updateTime = () => {
@@ -53,20 +66,44 @@ export default function App() {
     return () => clearInterval(interval);
   }, []);
 
-  const navItems = [
-    { id: "dashboard", label: t("nav_dashboard"), icon: Activity, badge: null },
-    { id: "map", label: t("nav_map"), icon: MapPin, badge: t("badge_gis_pro") },
-    { id: "curtain", label: t("nav_curtain"), icon: Layers, badge: t("badge_hero_view") },
-    { id: "simulator", label: t("nav_simulator"), icon: PlayCircle, badge: t("badge_live_stream") },
-    { id: "radar", label: t("nav_radar"), icon: Compass, badge: t("badge_ml_risk") },
-    { id: "copilot", label: t("nav_copilot"), icon: Sparkles, badge: t("badge_ai_assistant") },
-    { id: "brief", label: t("nav_brief"), icon: FileCheck2, badge: t("badge_official_pshb") },
-    { id: "events", label: t("nav_events"), icon: ShieldAlert, badge: t("badge_47_records") },
-    { id: "review", label: t("nav_review"), icon: FileText, badge: t("badge_ai_hub") },
-    { id: "catalogue", label: t("nav_catalogue"), icon: Database, badge: null }
+  useEffect(() => {
+    fetchWells({ limit: 60 })
+      .then((res) => {
+        if (res?.wells?.length) {
+          setWellOptions(res.wells);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const navGroups = [
+    {
+      title: t("group_operations"),
+      items: [
+        { id: "dashboard", label: t("nav_dashboard"), icon: Activity },
+        { id: "map", label: t("nav_map"), icon: MapPin },
+        { id: "curtain", label: t("nav_curtain"), icon: Layers },
+        { id: "simulator", label: t("nav_simulator"), icon: PlayCircle }
+      ]
+    },
+    {
+      title: t("group_intelligence"),
+      items: [
+        { id: "radar", label: t("nav_radar"), icon: Radar },
+        { id: "copilot", label: t("nav_copilot"), icon: MessageSquareText },
+        { id: "brief", label: t("nav_brief"), icon: FileCheck2 }
+      ]
+    },
+    {
+      title: t("group_records"),
+      items: [
+        { id: "events", label: t("nav_events"), icon: ShieldAlert },
+        { id: "review", label: t("nav_review"), icon: FileSearch },
+        { id: "catalogue", label: t("nav_catalogue"), icon: Database }
+      ]
+    }
   ];
 
-  // Drag-to-resize functionality
   const startResizing = (e) => {
     e.preventDefault();
     setIsDragging(true);
@@ -75,13 +112,11 @@ export default function App() {
   useEffect(() => {
     const handleMouseMove = (e) => {
       if (!isDragging) return;
-      const newWidth = Math.max(220, Math.min(380, e.clientX));
+      const newWidth = Math.max(216, Math.min(340, e.clientX));
       setSidebarWidth(newWidth);
     };
 
-    const handleMouseUp = () => {
-      setIsDragging(false);
-    };
+    const handleMouseUp = () => setIsDragging(false);
 
     if (isDragging) {
       window.addEventListener("mousemove", handleMouseMove);
@@ -101,209 +136,198 @@ export default function App() {
     };
   }, [isDragging]);
 
-  const currentWidth = isCollapsed ? 68 : Math.max(240, sidebarWidth);
+  const currentWidth = isCollapsed ? 64 : Math.max(228, sidebarWidth);
 
   return (
-    <div className="flex flex-col h-screen w-screen overflow-hidden bg-slate-50 text-slate-900 font-sans antialiased">
-      {/* Unified Professional Top Enterprise Navigation Bar (Zero Stacking) */}
-      <header className="h-14 bg-white border-b border-slate-200 px-4 flex items-center justify-between z-30 shrink-0 shadow-xs select-none overflow-hidden">
-        {/* Left: Brand Identity & Official Oil India Limited Logo */}
+    <div className="flex flex-col h-screen w-screen overflow-hidden bg-canvas text-ink font-sans antialiased">
+      {/* Top Engineering Header */}
+      <header className="h-14 bg-surface border-b border-line px-4 flex items-center justify-between z-30 shrink-0 select-none overflow-hidden">
+        {/* Left: Sidebar Toggle, Brand Mark & Title */}
         <div className="flex items-center gap-3 min-w-0">
           <button
             onClick={() => setIsCollapsed(!isCollapsed)}
-            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition shrink-0"
-            title={isCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
+            className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-subtle transition-colors shrink-0 cursor-pointer"
+            title={isCollapsed ? t("expandSidebar") : t("collapseSidebar")}
           >
-            {isCollapsed ? <PanelLeft className="w-5 h-5 text-amber-600" /> : <PanelLeftClose className="w-5 h-5 text-slate-600" />}
+            {isCollapsed ? (
+              <PanelLeft className="w-[18px] h-[18px] text-copper" />
+            ) : (
+              <PanelLeftClose className="w-[18px] h-[18px]" />
+            )}
           </button>
 
-          {/* Official Oil India Limited Logo - Clean & Bounded */}
-          <div className="flex items-center shrink-0">
-            <img 
-              src="/oil-india-logo-clean.png" 
-              alt="Oil India Limited" 
-              style={{ height: "34px", maxHeight: "34px", width: "auto" }}
-              className="object-contain" 
+          <div className="flex items-center shrink-0 bg-white/95 dark:px-1.5 dark:py-0.5 dark:rounded-md transition-all">
+            <img
+              src="/oil-india-logo-clean.png"
+              alt="Oil India Limited"
+              style={{ height: "30px", maxHeight: "30px", width: "auto" }}
+              className="object-contain"
             />
           </div>
 
-          <div className="h-6 w-px bg-slate-200 mx-1 hidden sm:block shrink-0" />
+          <div className="h-5 w-px bg-line mx-0.5 hidden sm:block shrink-0" />
 
-          {/* Platform Title & Ministry Attribution */}
           <div className="hidden md:flex flex-col min-w-0">
             <div className="flex items-center gap-2">
-              <span className="font-extrabold text-[13px] text-[#0f265c] tracking-tight truncate">
+              <span className="font-bold text-[13px] text-ink tracking-tight truncate">
                 {t("brandTitle")}
               </span>
-              <span className="text-[10px] font-bold text-amber-800 bg-amber-100/80 px-2 py-0.5 rounded-md border border-amber-200/80 shrink-0">
+              <span className="text-[10px] font-mono font-medium text-teal bg-teal-soft px-2 py-0.5 rounded border border-teal-line shrink-0">
                 {t("versionTag")}
               </span>
             </div>
-            <span className="text-[10px] text-slate-500 font-medium truncate">
+            <span className="text-[11px] text-ink-muted truncate">
               {t("brandSubtitle")}
             </span>
           </div>
         </div>
 
-        {/* Right: Telemetry Status, Official Classification, Language/Theme Toggles & Live Clock */}
+        {/* Right: Active Well Context + Telemetry Status + Utilities */}
         <div className="flex items-center gap-2 shrink-0">
-          <div className="hidden sm:flex items-center gap-1.5 text-[11px] font-medium text-slate-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200/80">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="hidden xl:inline text-slate-500 text-[10px]">eRTMAC:</span>
-            <span className="font-mono text-emerald-800 font-bold text-[10px]">{t("ertmacConnected")}</span>
+          {/* Quick Active Well Switcher */}
+          <div className="flex items-center gap-1.5 bg-subtle/80 hover:bg-subtle px-2.5 py-1 rounded-lg border border-line transition-colors">
+            <Target className="w-3.5 h-3.5 text-copper shrink-0" />
+            <span className="hidden lg:inline text-[11px] text-ink-muted font-medium">Well:</span>
+            <select
+              value={activeWellId}
+              onChange={(e) => setActiveWellId(e.target.value)}
+              aria-label="Active Target Well"
+              className="bg-transparent text-xs font-mono font-semibold text-ink focus:outline-none cursor-pointer pr-1"
+            >
+              {wellOptions.map((w) => (
+                <option key={w.well_id} value={w.well_id} className="bg-surface text-ink">
+                  {w.well_id} ({w.field})
+                </option>
+              ))}
+            </select>
           </div>
 
-          <div className="hidden md:flex items-center gap-1.5 text-slate-600 font-mono text-[11px] bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200/80">
-            <Clock className="w-3 h-3 text-slate-400" />
+          <div className="hidden sm:flex items-center gap-1.5 text-[11px] font-medium text-pine-text bg-pine-soft px-2.5 py-1 rounded-lg border border-pine-line">
+            <span className="w-1.5 h-1.5 rounded-full bg-pine" />
+            <span className="font-mono text-[11px] font-semibold">{t("ertmacConnected")}</span>
+          </div>
+
+          <div className="hidden xl:flex items-center gap-1.5 text-ink-muted font-mono tabular-nums text-[11px] bg-subtle/60 px-2.5 py-1 rounded-lg border border-line">
+            <Clock className="w-3.5 h-3.5 text-ink-faint" />
             <span>{currentTime || "LIVE IST"}</span>
           </div>
 
-          <div className="h-5 w-px bg-slate-200 hidden sm:block mx-0.5" />
+          <div className="h-5 w-px bg-line hidden sm:block mx-0.5" />
 
-          {/* Bilingual Language Switcher */}
+          {/* Language Switcher */}
           <button
             onClick={toggleLanguage}
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition cursor-pointer shadow-xs"
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-line bg-surface hover:bg-subtle text-ink text-[11px] font-semibold transition-colors cursor-pointer"
             title={t("languageToggle")}
           >
-            <Languages className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-            <span className="font-bold">{language === "hi" ? "हिंदी" : "EN"}</span>
-            <span className="text-[10px] text-slate-400 font-normal">|</span>
-            <span className="text-[10px] text-slate-500 font-normal">{language === "hi" ? "EN" : "हिंदी"}</span>
+            <Languages className="w-3.5 h-3.5 text-copper shrink-0" />
+            <span>{language === "hi" ? "हिंदी" : "EN"}</span>
           </button>
 
-          {/* Dark / Light Theme Switcher */}
+          {/* Theme Switcher */}
           <button
             onClick={toggleTheme}
-            className="p-1.5 rounded-lg border border-slate-200 bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-amber-600 transition cursor-pointer shadow-xs"
+            className="p-1.5 rounded-lg border border-line bg-surface hover:bg-subtle text-ink-muted hover:text-ink transition-colors cursor-pointer"
             title={t("themeToggle")}
             aria-label="Toggle Theme"
           >
             {theme === "dark" ? (
-              <Sun className="w-4 h-4 text-amber-500 fill-amber-500/20" />
+              <Sun className="w-4 h-4 text-copper" />
             ) : (
-              <Moon className="w-4 h-4 text-slate-600 fill-slate-400/20" />
+              <Moon className="w-4 h-4" />
             )}
           </button>
         </div>
       </header>
 
-      {/* Main Body with Sidebar & Content */}
+      {/* Main Body */}
       <div className="flex-1 flex overflow-hidden relative">
-        {/* Sidebar Navigation - Collapsible & Draggable */}
-        <aside 
+        {/* Clean Grouped Sidebar */}
+        <aside
           style={{ width: `${currentWidth}px` }}
-          className={`flex flex-col border-r border-slate-200 bg-white select-none z-20 shrink-0 shadow-xs relative transition-[width] ${
-            isDragging ? "transition-none" : "duration-200 ease-in-out"
+          className={`flex flex-col border-r border-line bg-surface select-none z-20 shrink-0 relative transition-[width] ${
+            isDragging ? "transition-none" : "duration-200 ease-out"
           }`}
         >
-          {/* Drag Handle on Right Border */}
+          {/* Resize Handle */}
           {!isCollapsed && (
             <div
               onMouseDown={startResizing}
-              className="absolute top-0 right-0 w-2 h-full cursor-col-resize hover:bg-amber-400/80 transition-colors z-30 flex items-center justify-center group"
-              title="Drag left/right to resize sidebar"
-            >
-              <div className="w-0.5 h-10 bg-slate-300 rounded-full group-hover:bg-amber-600 transition-colors" />
-            </div>
+              className="absolute top-0 right-0 w-1.5 h-full cursor-col-resize hover:bg-copper/30 transition-colors z-30"
+              title="Drag to resize sidebar"
+            />
           )}
 
-          {/* Sidebar Section Sub-header */}
-          {!isCollapsed && (
-            <div className="px-4 py-2.5 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between text-[11px]">
-              <span className="font-bold text-slate-600 uppercase tracking-wider text-[10px]">{t("portalModules")}</span>
-              <span className="text-[10px] text-amber-800 font-bold font-mono bg-amber-100/80 px-1.5 py-0.2 rounded border border-amber-200">
-                {t("systemsCount")}
-              </span>
-            </div>
-          )}
-
-          {/* Navigation Items with Generous Padding & Spacing */}
-          <nav className="flex-1 p-2 space-y-1 overflow-y-auto">
-
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const active = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => setActiveTab(item.id)}
-                  title={isCollapsed ? item.label : undefined}
-                  className={`w-full flex items-center rounded-2xl text-[13px] font-medium transition-all group ${
-                    isCollapsed ? "justify-center p-3" : "justify-between px-4 py-3"
-                  } ${
-                    active
-                      ? "bg-amber-50 text-amber-950 border border-amber-200/90 font-bold shadow-xs"
-                      : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent"
-                  }`}
-                >
-                  <div className={`flex items-center ${isCollapsed ? "justify-center" : "gap-3.5"} min-w-0`}>
-                    <Icon className={`w-5 h-5 shrink-0 transition-colors ${
-                      active ? "text-amber-600" : "text-slate-400 group-hover:text-slate-600"
-                    }`} />
-                    {!isCollapsed && (
-                      <span className="truncate tracking-tight font-medium text-slate-800 group-hover:text-slate-900">
-                        {item.label}
-                      </span>
-                    )}
+          {/* Grouped Navigation */}
+          <nav className="flex-1 px-2.5 py-3 space-y-5 overflow-y-auto">
+            {navGroups.map((group) => (
+              <div key={group.title} className="space-y-1">
+                {!isCollapsed && (
+                  <div className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-ink-faint">
+                    {group.title}
                   </div>
-
-                  {!isCollapsed && item.badge && (
-                    <span className={`text-[10px] px-2.5 py-0.5 rounded-full font-semibold shrink-0 ml-2 ${
-                      active 
-                        ? "bg-amber-200/70 text-amber-900 border border-amber-300/80" 
-                        : "bg-slate-100 text-slate-500 border border-slate-200/80"
-                    }`}>
-                      {item.badge}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
+                )}
+                <div className="space-y-0.5">
+                  {group.items.map((item) => {
+                    const Icon = item.icon;
+                    const active = activeTab === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        onClick={() => setActiveTab(item.id)}
+                        title={isCollapsed ? item.label : undefined}
+                        className={`relative w-full flex items-center rounded-lg text-[13px] transition-colors group cursor-pointer ${
+                          isCollapsed ? "justify-center py-2.5 px-2" : "gap-3 px-3 py-2"
+                        } ${
+                          active
+                            ? "bg-copper-soft text-copper-text font-semibold border border-copper-line"
+                            : "text-ink-muted hover:bg-subtle/70 hover:text-ink font-medium border border-transparent"
+                        }`}
+                      >
+                        {active && !isCollapsed && (
+                          <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-copper" />
+                        )}
+                        <Icon
+                          className={`w-[17px] h-[17px] shrink-0 transition-colors ${
+                            active ? "text-copper" : "text-ink-faint group-hover:text-ink-muted"
+                          }`}
+                        />
+                        {!isCollapsed && (
+                          <span className="truncate">{item.label}</span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
           </nav>
 
-          {/* Footer Area with Official Certification */}
-          <div className="p-4 border-t border-slate-100 bg-slate-50/70 shrink-0">
+          {/* Minimalist Asset Footer */}
+          <div className="px-3.5 py-3 border-t border-line bg-subtle/40 shrink-0">
             {!isCollapsed ? (
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span className="text-xs font-semibold text-slate-800">{t("ertmacStream")}</span>
-                  </span>
-                  <span className="text-emerald-800 font-bold font-mono text-[10px] bg-emerald-100 px-2 py-0.5 rounded-md border border-emerald-200">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="font-semibold text-ink">{t("ertmacStream")}</span>
+                  <span className="text-pine-text font-mono text-[10px] font-semibold">
                     {t("liveConnected")}
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-[10px] text-slate-500 font-mono">
-                  <span>SIH 2026 PS 26121</span>
+                <div className="flex items-center justify-between text-[10px] text-ink-faint font-mono">
                   <span>{t("assetLocation")}</span>
+                  <span>60 Wells</span>
                 </div>
               </div>
             ) : (
-              <div className="flex justify-center" title="eRTMAC Adapter: Connected">
-                <span className="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
+              <div className="flex justify-center" title={`${t("ertmacStream")}: ${t("liveConnected")}`}>
+                <span className="w-2 h-2 rounded-full bg-pine" />
               </div>
             )}
           </div>
         </aside>
 
-        {/* Main Content Viewport */}
-        <main className="flex-1 flex flex-col overflow-hidden relative bg-slate-50">
-          {/* Subtle expand floating bar if collapsed */}
-          {isCollapsed && (
-            <div className="absolute top-4 left-4 z-30">
-              <button
-                onClick={() => setIsCollapsed(false)}
-                className="p-2.5 rounded-xl bg-white border border-slate-200 shadow-md text-slate-600 hover:text-slate-900 hover:bg-slate-50 flex items-center gap-2 text-xs font-semibold transition"
-                title={t("expandSidebar")}
-              >
-                <PanelLeft className="w-4 h-4 text-amber-600" />
-                <span>{t("expandMenu")}</span>
-              </button>
-            </div>
-          )}
-
+        {/* Main Content Area */}
+        <main className="flex-1 flex flex-col overflow-hidden relative bg-canvas">
           {activeTab === "dashboard" && <Dashboard />}
           {activeTab === "map" && <WellMap />}
           {activeTab === "curtain" && <OffsetCurtain />}
